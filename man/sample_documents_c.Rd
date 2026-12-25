@@ -4,7 +4,7 @@
 \alias{sample_documents_c}
 \title{Sample a DTM or TCM based on hierarchical multinomial parameters}
 \usage{
-sample_documents_c(theta, phi, doc_lengths, seed, verbose = TRUE, threads = 1L)
+sample_documents_c(theta, phi, doc_lengths, verbose = TRUE, threads = 1L)
 }
 \arguments{
 \item{theta}{Matrix where each row is a document, each column is a topic and
@@ -16,17 +16,16 @@ i,j entries represent the probability of sampling token j from topic i.}
 \item{doc_lengths}{Integer vector of document lengths. Must be the same length
 as rows of \code{theta}.}
 
-\item{seed}{Integer for random seed setting}
-
-\item{verbose}{Boolean; do you want to print a simple progress bar out to the console?}
+\item{verbose}{Boolean; do you want to print a simple progress counter to the console?}
 
 \item{threads}{Integer number of parallel threads, defaults to 1.}
 }
 \value{
-Returns a sparse matrix whose rows represent documents, columns
+Returns a \code{dgCMatrix} whose rows represent documents, columns
   represent tokens and i,j entries are the count of token j in document i.
 }
 \description{
-Sample a sparse DTM or TCM based on hierarchical multinomial paramers.
+Sample a sparse DTM or TCM based on hierarchical multinomial parameters.
+  The random seed is drawn from R's random number generator.
 }
 \keyword{internal}

@@ -2,7 +2,7 @@
 // Generator token: 10BE3573-1514-4C36-9D1C-5A225CD40393
 
 #include "../inst/include/tmsamples.h"
-#include <RcppArmadillo.h>
+#include <RcppThread.h>
 #include <Rcpp.h>
 #include <string>
 #include <set>
@@ -15,25 +15,24 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // sample_documents_c
-arma::sp_mat sample_documents_c(const NumericMatrix theta, const NumericMatrix phi, const std::vector<std::size_t> doc_lengths, const int seed, const bool verbose, std::size_t threads);
-static SEXP _tmsamples_sample_documents_c_try(SEXP thetaSEXP, SEXP phiSEXP, SEXP doc_lengthsSEXP, SEXP seedSEXP, SEXP verboseSEXP, SEXP threadsSEXP) {
+Rcpp::S4 sample_documents_c(const Rcpp::NumericMatrix theta, const Rcpp::NumericMatrix phi, const Rcpp::IntegerVector doc_lengths, const bool verbose, const int threads);
+static SEXP _tmsamples_sample_documents_c_try(SEXP thetaSEXP, SEXP phiSEXP, SEXP doc_lengthsSEXP, SEXP verboseSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< const NumericMatrix >::type theta(thetaSEXP);
-    Rcpp::traits::input_parameter< const NumericMatrix >::type phi(phiSEXP);
-    Rcpp::traits::input_parameter< const std::vector<std::size_t> >::type doc_lengths(doc_lengthsSEXP);
-    Rcpp::traits::input_parameter< const int >::type seed(seedSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix >::type theta(thetaSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix >::type phi(phiSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::IntegerVector >::type doc_lengths(doc_lengthsSEXP);
     Rcpp::traits::input_parameter< const bool >::type verbose(verboseSEXP);
-    Rcpp::traits::input_parameter< std::size_t >::type threads(threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(sample_documents_c(theta, phi, doc_lengths, seed, verbose, threads));
+    Rcpp::traits::input_parameter< const int >::type threads(threadsSEXP);
+    rcpp_result_gen = Rcpp::wrap(sample_documents_c(theta, phi, doc_lengths, verbose, threads));
     return rcpp_result_gen;
 END_RCPP_RETURN_ERROR
 }
-RcppExport SEXP _tmsamples_sample_documents_c(SEXP thetaSEXP, SEXP phiSEXP, SEXP doc_lengthsSEXP, SEXP seedSEXP, SEXP verboseSEXP, SEXP threadsSEXP) {
+RcppExport SEXP _tmsamples_sample_documents_c(SEXP thetaSEXP, SEXP phiSEXP, SEXP doc_lengthsSEXP, SEXP verboseSEXP, SEXP threadsSEXP) {
     SEXP rcpp_result_gen;
     {
         Rcpp::RNGScope rcpp_rngScope_gen;
-        rcpp_result_gen = PROTECT(_tmsamples_sample_documents_c_try(thetaSEXP, phiSEXP, doc_lengthsSEXP, seedSEXP, verboseSEXP, threadsSEXP));
+        rcpp_result_gen = PROTECT(_tmsamples_sample_documents_c_try(thetaSEXP, phiSEXP, doc_lengthsSEXP, verboseSEXP, threadsSEXP));
     }
     Rboolean rcpp_isInterrupt_gen = Rf_inherits(rcpp_result_gen, "interrupted-error");
     if (rcpp_isInterrupt_gen) {
@@ -48,7 +47,7 @@ RcppExport SEXP _tmsamples_sample_documents_c(SEXP thetaSEXP, SEXP phiSEXP, SEXP
     if (rcpp_isError_gen) {
         SEXP rcpp_msgSEXP_gen = Rf_asChar(rcpp_result_gen);
         UNPROTECT(1);
-        Rf_error(CHAR(rcpp_msgSEXP_gen));
+        (Rf_error)("%s", CHAR(rcpp_msgSEXP_gen));
     }
     UNPROTECT(1);
     return rcpp_result_gen;
@@ -58,7 +57,7 @@ RcppExport SEXP _tmsamples_sample_documents_c(SEXP thetaSEXP, SEXP phiSEXP, SEXP
 static int _tmsamples_RcppExport_validate(const char* sig) { 
     static std::set<std::string> signatures;
     if (signatures.empty()) {
-        signatures.insert("arma::sp_mat(*sample_documents_c)(const NumericMatrix,const NumericMatrix,const std::vector<std::size_t>,const int,const bool,std::size_t)");
+        signatures.insert("Rcpp::S4(*sample_documents_c)(const Rcpp::NumericMatrix,const Rcpp::NumericMatrix,const Rcpp::IntegerVector,const bool,const int)");
     }
     return signatures.find(sig) != signatures.end();
 }
@@ -71,7 +70,7 @@ RcppExport SEXP _tmsamples_RcppExport_registerCCallable() {
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_tmsamples_sample_documents_c", (DL_FUNC) &_tmsamples_sample_documents_c, 6},
+    {"_tmsamples_sample_documents_c", (DL_FUNC) &_tmsamples_sample_documents_c, 5},
     {"_tmsamples_RcppExport_registerCCallable", (DL_FUNC) &_tmsamples_RcppExport_registerCCallable, 0},
     {NULL, NULL, 0}
 };
