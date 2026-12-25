@@ -15,24 +15,24 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // sample_documents_c
-Rcpp::S4 sample_documents_c(const Rcpp::NumericMatrix theta, const Rcpp::NumericMatrix phi, const Rcpp::IntegerVector doc_lengths, const bool verbose, const int threads);
-static SEXP _tmsamples_sample_documents_c_try(SEXP thetaSEXP, SEXP phiSEXP, SEXP doc_lengthsSEXP, SEXP verboseSEXP, SEXP threadsSEXP) {
+Rcpp::S4 sample_documents_c(const Rcpp::NumericMatrix theta, const Rcpp::NumericMatrix beta, const Rcpp::IntegerVector doc_lengths, const bool verbose, const int threads);
+static SEXP _tmsamples_sample_documents_c_try(SEXP thetaSEXP, SEXP betaSEXP, SEXP doc_lengthsSEXP, SEXP verboseSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix >::type theta(thetaSEXP);
-    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix >::type phi(phiSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::NumericMatrix >::type beta(betaSEXP);
     Rcpp::traits::input_parameter< const Rcpp::IntegerVector >::type doc_lengths(doc_lengthsSEXP);
     Rcpp::traits::input_parameter< const bool >::type verbose(verboseSEXP);
     Rcpp::traits::input_parameter< const int >::type threads(threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(sample_documents_c(theta, phi, doc_lengths, verbose, threads));
+    rcpp_result_gen = Rcpp::wrap(sample_documents_c(theta, beta, doc_lengths, verbose, threads));
     return rcpp_result_gen;
 END_RCPP_RETURN_ERROR
 }
-RcppExport SEXP _tmsamples_sample_documents_c(SEXP thetaSEXP, SEXP phiSEXP, SEXP doc_lengthsSEXP, SEXP verboseSEXP, SEXP threadsSEXP) {
+RcppExport SEXP _tmsamples_sample_documents_c(SEXP thetaSEXP, SEXP betaSEXP, SEXP doc_lengthsSEXP, SEXP verboseSEXP, SEXP threadsSEXP) {
     SEXP rcpp_result_gen;
     {
         Rcpp::RNGScope rcpp_rngScope_gen;
-        rcpp_result_gen = PROTECT(_tmsamples_sample_documents_c_try(thetaSEXP, phiSEXP, doc_lengthsSEXP, verboseSEXP, threadsSEXP));
+        rcpp_result_gen = PROTECT(_tmsamples_sample_documents_c_try(thetaSEXP, betaSEXP, doc_lengthsSEXP, verboseSEXP, threadsSEXP));
     }
     Rboolean rcpp_isInterrupt_gen = Rf_inherits(rcpp_result_gen, "interrupted-error");
     if (rcpp_isInterrupt_gen) {

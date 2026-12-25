@@ -4,13 +4,13 @@
 \alias{sample_documents}
 \title{Sample a DTM or TCM based on hierarchical multinomial parameters}
 \usage{
-sample_documents(theta, phi, doc_lengths, verbose = TRUE, threads = 1)
+sample_documents(theta, beta, doc_lengths, verbose = TRUE, threads = 1)
 }
 \arguments{
 \item{theta}{Matrix where each row is a document, each column is a topic and
 the i,j entries represent the probability of sampling topic j from doc i.}
 
-\item{phi}{Matrix where each row is a topic and each column is a token. The
+\item{beta}{Matrix where each row is a topic and each column is a token. The
 i,j entries represent the probability of sampling token j from topic i.}
 
 \item{doc_lengths}{Integer vector of document lengths. Must be the same length
@@ -30,7 +30,7 @@ Sample a sparse DTM or TCM based on hierarchical multinomial parameters.
 \note{
 Results are reproducible with \code{\link{set.seed}} and do not depend
   on \code{threads}: the same seed gives the same matrix at any thread count.
-  Rows of \code{theta} and \code{phi} are normalized to sum to 1.
+  Rows of \code{theta} and \code{beta} are normalized to sum to 1.
 }
 \examples{
 library(tmsamples)
@@ -41,15 +41,15 @@ Nv <- 1000
 
 alpha <- rgamma(Nk, 0.5)
 
-beta <- generate_zipf(vocab_size = Nv, magnitude = 500, zipf_par = 1.1)
+eta <- generate_zipf(vocab_size = Nv, magnitude = 500, zipf_par = 1.1)
 
-pars <- sample_parameters(alpha, beta, Nd)
+pars <- sample_parameters(alpha, eta, Nd)
 
 doc_lengths <- rpois(Nd, 50)
 
 dtm <- sample_documents(
   theta = pars$theta,
-  phi = pars$phi,
+  beta = pars$beta,
   doc_lengths = doc_lengths,
   verbose = TRUE, # verbose controls console output of progress
   threads = 1 # threads controls parallel computation

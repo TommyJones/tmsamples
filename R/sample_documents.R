@@ -3,7 +3,7 @@
 #'   Sample a sparse DTM or TCM based on hierarchical multinomial parameters.
 #' @param theta Matrix where each row is a document, each column is a topic and
 #'   the i,j entries represent the probability of sampling topic j from doc i.
-#' @param phi Matrix where each row is a topic and each column is a token. The
+#' @param beta Matrix where each row is a topic and each column is a token. The
 #'   i,j entries represent the probability of sampling token j from topic i.
 #' @param doc_lengths Integer vector of document lengths. Must be the same length
 #'   as rows of \code{theta}.
@@ -13,7 +13,7 @@
 #'   represent tokens and i,j entries are the count of token j in document i.
 #' @note Results are reproducible with \code{\link{set.seed}} and do not depend
 #'   on \code{threads}: the same seed gives the same matrix at any thread count.
-#'   Rows of \code{theta} and \code{phi} are normalized to sum to 1.
+#'   Rows of \code{theta} and \code{beta} are normalized to sum to 1.
 #' @examples 
 #' library(tmsamples)
 #' 
@@ -23,15 +23,15 @@
 #' 
 #' alpha <- rgamma(Nk, 0.5)
 #' 
-#' beta <- generate_zipf(vocab_size = Nv, magnitude = 500, zipf_par = 1.1)
+#' eta <- generate_zipf(vocab_size = Nv, magnitude = 500, zipf_par = 1.1)
 #' 
-#' pars <- sample_parameters(alpha, beta, Nd)
+#' pars <- sample_parameters(alpha, eta, Nd)
 #' 
 #' doc_lengths <- rpois(Nd, 50)
 #' 
 #' dtm <- sample_documents(
 #'   theta = pars$theta,
-#'   phi = pars$phi,
+#'   beta = pars$beta,
 #'   doc_lengths = doc_lengths,
 #'   verbose = TRUE, # verbose controls console output of progress
 #'   threads = 1 # threads controls parallel computation
@@ -39,7 +39,7 @@
 #' @export
 sample_documents <- function(
   theta,
-  phi,
+  beta,
   doc_lengths,
   verbose = TRUE,
   threads = 1
@@ -50,12 +50,12 @@ sample_documents <- function(
     stop("theta must be a matrix")
   }
   
-  if (! inherits(phi, "matrix")) {
-    stop("phi must be a matrix")
+  if (! inherits(beta, "matrix")) {
+    stop("beta must be a matrix")
   }
   
-  if (ncol(theta) != nrow(phi)) {
-    stop("ncol(theta) must equal nrow(phi)")
+  if (ncol(theta) != nrow(beta)) {
+    stop("ncol(theta) must equal nrow(beta)")
   }
   
   if (! is.numeric(doc_lengths) || length(doc_lengths) != nrow(theta)) {
@@ -73,7 +73,7 @@ sample_documents <- function(
     stop("doc_lengths must not contain negative values")
   }
   
-  # sample_documents_c checks the entries and row sums of theta and phi
+  # sample_documents_c checks the entries and row sums of theta and beta
   
   if (! is.numeric(threads)) {
     stop("threads must be numeric")
@@ -108,14 +108,14 @@ sample_documents <- function(
   
   result <- sample_documents_c(
     theta = theta,
-    phi = phi,
+    beta = beta,
     doc_lengths = doc_lengths,
     verbose = verbose,
     threads = threads
   )
   
   # format output DTM
-  colnames(result) <- colnames(phi)
+  colnames(result) <- colnames(beta)
   rownames(result) <- rownames(theta)
   
   # return result

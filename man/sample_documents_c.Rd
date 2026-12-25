@@ -4,13 +4,13 @@
 \alias{sample_documents_c}
 \title{Sample a DTM or TCM based on hierarchical multinomial parameters}
 \usage{
-sample_documents_c(theta, phi, doc_lengths, verbose = TRUE, threads = 1L)
+sample_documents_c(theta, beta, doc_lengths, verbose = TRUE, threads = 1L)
 }
 \arguments{
 \item{theta}{Matrix where each row is a document, each column is a topic and
 the i,j entries represent the probability of sampling topic j from doc i.}
 
-\item{phi}{Matrix where each row is a topic and each column is a token. The
+\item{beta}{Matrix where each row is a topic and each column is a token. The
 i,j entries represent the probability of sampling token j from topic i.}
 
 \item{doc_lengths}{Integer vector of document lengths. Must be the same length

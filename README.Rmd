@@ -51,15 +51,15 @@ Nv <- 1000
 
 alpha <- rgamma(Nk, 0.5)
 
-beta <- generate_zipf(vocab_size = Nv, magnitude = 500, zipf_par = 1.1)
+eta <- generate_zipf(vocab_size = Nv, magnitude = 500, zipf_par = 1.1)
 
-pars <- sample_parameters(alpha, beta, Nd)
+pars <- sample_parameters(alpha, eta, Nd)
 
 doc_lengths <- rpois(Nd, 50)
 
 dtm <- sample_documents(
   theta = pars$theta,
-  phi = pars$phi,
+  beta = pars$beta,
   doc_lengths = doc_lengths,
   verbose = FALSE, ## verbose controls printing of progress
   threads = 2 ## threads controls parallel computation

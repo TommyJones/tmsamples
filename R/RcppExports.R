@@ -8,7 +8,7 @@
 #'   The random seed is drawn from R's random number generator.
 #' @param theta Matrix where each row is a document, each column is a topic and
 #'   the i,j entries represent the probability of sampling topic j from doc i.
-#' @param phi Matrix where each row is a topic and each column is a token. The
+#' @param beta Matrix where each row is a topic and each column is a token. The
 #'   i,j entries represent the probability of sampling token j from topic i.
 #' @param doc_lengths Integer vector of document lengths. Must be the same length
 #'   as rows of \code{theta}.
@@ -16,8 +16,8 @@
 #' @param threads Integer number of parallel threads, defaults to 1.
 #' @return Returns a \code{dgCMatrix} whose rows represent documents, columns
 #'   represent tokens and i,j entries are the count of token j in document i.
-sample_documents_c <- function(theta, phi, doc_lengths, verbose = TRUE, threads = 1L) {
-    .Call(`_tmsamples_sample_documents_c`, theta, phi, doc_lengths, verbose, threads)
+sample_documents_c <- function(theta, beta, doc_lengths, verbose = TRUE, threads = 1L) {
+    .Call(`_tmsamples_sample_documents_c`, theta, beta, doc_lengths, verbose, threads)
 }
 
 # Register entry points for exported C++ functions

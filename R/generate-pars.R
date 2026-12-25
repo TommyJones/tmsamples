@@ -21,7 +21,7 @@ generate_zipf <- function(
   zipf_par = 1.07 # approximate empirical zipf distribution https://en.wikipedia.org/wiki/Zipf%27s_law
 ) {
 
-  # make a beta that follows zipf's law
+  # make an eta that follows zipf's law
 
   zipf_fun <- function(v, zipf_par) 1/((1:v) ^ zipf_par)
 
@@ -44,16 +44,16 @@ generate_zipf <- function(
 #' @description Sample parameters simulating a topic model from Dirichlet
 #'   distributions.
 #' @param alpha Numeric vector of prior parameter for topics over documents. 
-#' @param beta Numeric vector of prior parameter for words over topics
+#' @param eta Numeric vector of prior parameter for words over topics
 #' @param num_documents Number of documents to generate parameters for
-#' @return Returns a list with theta and phi matrices. Theta represents
-#'   probabilities of topics over documents. Phi represents probabilities of 
+#' @return Returns a list with theta and beta matrices. Theta represents
+#'   probabilities of topics over documents. Beta represents probabilities of
 #'   words over topics.
 #' @note Number of topics is inferred from the length of \code{alpha}.
 #' @export
 sample_parameters <- function(
   alpha,
-  beta,
+  eta,
   num_documents
 ) {
   # check inputs
@@ -62,21 +62,21 @@ sample_parameters <- function(
   # initialize some variables
   Nk <- length(alpha)
 
-  # generate phi
-  if (inherits(beta, "matrix")) {
-    stop("matrix beta not yet supported. Please pass a numeric vector for beta")
+  # generate beta
+  if (inherits(eta, "matrix")) {
+    stop("matrix eta not yet supported. Please pass a numeric vector for eta")
   } else {
-    check_dirichlet_par(beta, "beta")
+    check_dirichlet_par(eta, "eta")
     
-    phi <- rdirichlet(n = Nk, alpha = beta)
+    beta <- rdirichlet(n = Nk, alpha = eta)
   }
 
-  rownames(phi) <- paste("t", 1:Nk, sep="_")
+  rownames(beta) <- paste("t", 1:Nk, sep="_")
 
-  if (is.null(names(beta))){
-    colnames(phi) <- paste("w", seq_len(ncol(phi)), sep = "_")
+  if (is.null(names(eta))){
+    colnames(beta) <- paste("w", seq_len(ncol(beta)), sep = "_")
   } else {
-    colnames(phi) <- names(beta)
+    colnames(beta) <- names(eta)
   }
 
   # generate theta
@@ -84,10 +84,10 @@ sample_parameters <- function(
 
   # theta <- t(theta)
   rownames(theta) <- paste("d", 1:num_documents, sep="_")
-  colnames(theta) <- rownames(phi)
+  colnames(theta) <- rownames(beta)
 
   # return the output
-  return(list(theta = theta, phi = phi))
+  return(list(theta = theta, beta = beta))
 
 }
 

@@ -53,7 +53,7 @@ void check_rows(const NumericMatrix& x, const char* name) {
 //'   The random seed is drawn from R's random number generator.
 //' @param theta Matrix where each row is a document, each column is a topic and
 //'   the i,j entries represent the probability of sampling topic j from doc i.
-//' @param phi Matrix where each row is a topic and each column is a token. The
+//' @param beta Matrix where each row is a topic and each column is a token. The
 //'   i,j entries represent the probability of sampling token j from topic i.
 //' @param doc_lengths Integer vector of document lengths. Must be the same length
 //'   as rows of \code{theta}.
@@ -64,18 +64,18 @@ void check_rows(const NumericMatrix& x, const char* name) {
 // [[Rcpp::export]]
 Rcpp::S4 sample_documents_c(
     const Rcpp::NumericMatrix theta,
-    const Rcpp::NumericMatrix phi,
+    const Rcpp::NumericMatrix beta,
     const Rcpp::IntegerVector doc_lengths,
     const bool verbose = true,
     const int threads = 1
 ) {
 
   const int Nd = theta.nrow();
-  const int Nk = phi.nrow();
-  const int Nv = phi.ncol();
+  const int Nk = beta.nrow();
+  const int Nv = beta.ncol();
 
   if (theta.ncol() != Nk)
-    stop("ncol(theta) must equal nrow(phi)");
+    stop("ncol(theta) must equal nrow(beta)");
 
   if (doc_lengths.size() != Nd)
     stop("nrow(theta) must equal length(doc_lengths)");
@@ -89,13 +89,13 @@ Rcpp::S4 sample_documents_c(
   }
 
   check_rows(theta, "theta");
-  check_rows(phi, "phi");
+  check_rows(beta, "beta");
 
   const uint64_t master_seed = draw_master_seed();
 
   std::vector<tms::AliasTable> topic_words(Nk);
   for (int k = 0; k < Nk; k++) {
-    topic_words[k].setup(phi.begin() + k, Nv, Nk);
+    topic_words[k].setup(beta.begin() + k, Nv, Nk);
   }
 
   // Workers see plain C++ data only, never an Rcpp object.

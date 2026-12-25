@@ -4,18 +4,18 @@
 \alias{sample_parameters}
 \title{Sample LDA Topic Model Parameters}
 \usage{
-sample_parameters(alpha, beta, num_documents)
+sample_parameters(alpha, eta, num_documents)
 }
 \arguments{
 \item{alpha}{Numeric vector of prior parameter for topics over documents.}
 
-\item{beta}{Numeric vector of prior parameter for words over topics}
+\item{eta}{Numeric vector of prior parameter for words over topics}
 
 \item{num_documents}{Number of documents to generate parameters for}
 }
 \value{
-Returns a list with theta and phi matrices. Theta represents
-  probabilities of topics over documents. Phi represents probabilities of 
+Returns a list with theta and beta matrices. Theta represents
+  probabilities of topics over documents. Beta represents probabilities of
   words over topics.
 }
 \description{
