@@ -89,3 +89,33 @@ test_that("invalid Dirichlet parameters raise errors", {
   expect_error(sample_parameters(c(0, 0), rep(1, 5), 3), "alpha")
   expect_error(sample_parameters(c(1, 1), c(1, NA), 3), "beta")
 })
+
+test_that("generate_zipf follows a power law with the requested total", {
+  z <- generate_zipf(vocab_size = 1000, magnitude = 500, zipf_par = 1.3)
+
+  expect_equal(sum(z), 500)
+  expect_equal(unname(z[1] / z[10]), 10 ^ 1.3)
+  expect_equal(names(z)[c(1, 1000)], c("w_1", "w_1000"))
+})
+
+test_that("sample_parameters names topics, words and documents", {
+  named <- sample_parameters(c(1, 1), c(cat = 1, dog = 1, emu = 1), 4)
+
+  expect_equal(rownames(named$phi), c("t_1", "t_2"))
+  expect_equal(colnames(named$phi), c("cat", "dog", "emu"))
+  expect_equal(colnames(named$theta), rownames(named$phi))
+  expect_equal(rownames(named$theta), paste0("d_", 1:4))
+
+  unnamed <- sample_parameters(c(1, 1), c(1, 1, 1), 4)
+  expect_equal(colnames(unnamed$phi), paste0("w_", 1:3))
+})
+
+test_that("sample_parameters is reproducible and rejects a matrix beta", {
+  set.seed(1)
+  a <- sample_parameters(c(1, 2), rep(1, 5), 10)
+  set.seed(1)
+  b <- sample_parameters(c(1, 2), rep(1, 5), 10)
+  expect_identical(a, b)
+
+  expect_error(sample_parameters(c(1, 1), matrix(1, 2, 5), 3), "not yet supported")
+})

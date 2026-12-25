@@ -126,3 +126,43 @@ test_that("invalid inputs raise errors", {
   expect_error(f(threads = 0), "threads")
   expect_error(f(threads = NA_real_), "threads")
 })
+
+test_that("argument handling matches the documentation", {
+  theta <- matrix(0.5, 3, 2)
+  phi <- matrix(0.25, 2, 4)
+
+  expect_error(sample_documents(as.data.frame(theta), phi, rep(5, 3)), "theta must be a matrix")
+  expect_error(sample_documents(theta, as.data.frame(phi), rep(5, 3)), "phi must be a matrix")
+  expect_error(sample_documents(theta, phi, rep(5, 3), verbose = "yes"), "verbose")
+  expect_error(sample_documents(theta, phi, rep(5, 3), verbose = NA), "verbose")
+  expect_error(sample_documents(theta, phi, rep(5, 3), threads = "2"), "threads")
+
+  expect_message(
+    dtm <- sample_documents(theta, phi, rep(5, 3), verbose = FALSE, threads = 10),
+    "more threads than objects"
+  )
+  expect_equal(sum(dtm), 15)
+
+  # lengths are rounded
+  dtm <- sample_documents(theta, phi, c(4.6, 5.2, 5), verbose = FALSE)
+  expect_equal(Matrix::rowSums(dtm), c(5, 5, 5))
+})
+
+test_that("verbose controls progress output", {
+  theta <- matrix(0.5, 3, 2)
+  phi <- matrix(0.25, 2, 4)
+
+  expect_output(sample_documents(theta, phi, rep(5, 3), verbose = TRUE), "100%")
+  expect_silent(sample_documents(theta, phi, rep(5, 3), verbose = FALSE))
+})
+
+test_that("a fixed seed gives the same corpus across versions and platforms", {
+  # If this fails, the random stream changed: say so in NEWS.md, because
+  # corpora generated from a seed will no longer be reproducible.
+  theta <- rbind(c(0.75, 0.25), c(0.25, 0.75))
+  phi <- rbind(c(0.5, 0.25, 0.25, 0), c(0, 0.25, 0.25, 0.5))
+
+  dtm <- draw(list(theta = theta, phi = phi), c(100, 100), seed = 1)
+
+  expect_equal(as.matrix(dtm), rbind(c(37, 32, 22, 9), c(17, 20, 29, 34)))
+})

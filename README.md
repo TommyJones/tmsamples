@@ -5,6 +5,7 @@
 
 <!-- badges: start -->
 
+[![R-CMD-check](https://github.com/TommyJones/tmsamples/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/TommyJones/tmsamples/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 The goal of tmsamples is to simulate term frequency matrices (DTMs or
