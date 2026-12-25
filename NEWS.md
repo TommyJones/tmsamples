@@ -1,3 +1,18 @@
+# tmsamples 0.2.0
+
+* **Arguments were renamed** to match tidylda. The word prior is now `eta` (was
+  `beta`) and the topics are now `beta` (was `phi`), in both arguments and output.
+  Note that `beta` changed meaning.
+* New ways to depart from LDA's assumptions. All are off by default, and they can be
+  combined:
+    * `sample_theta_logistic_normal()` samples correlated topic mixtures.
+    * `sample_documents(overdispersion = )` makes words bursty.
+    * `add_near_duplicates()` adds near copies of documents.
+    * `sample_doc_lengths()` makes document length depend on topic.
+    * `generate_zipf()` can flatten the head (`shift`) and change the slope of the
+      tail (`tail_start`, `tail_par`).
+* A given seed still gives the same `sample_documents()` result as in 0.1.0.
+
 # tmsamples 0.1.0
 
 * Fixed a data race in `sample_documents()` with `threads > 1`. Threads updated

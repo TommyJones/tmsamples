@@ -4,7 +4,14 @@
 \alias{sample_documents}
 \title{Sample a DTM or TCM based on hierarchical multinomial parameters}
 \usage{
-sample_documents(theta, beta, doc_lengths, verbose = TRUE, threads = 1)
+sample_documents(
+  theta,
+  beta,
+  doc_lengths,
+  verbose = TRUE,
+  threads = 1,
+  overdispersion = 0
+)
 }
 \arguments{
 \item{theta}{Matrix where each row is a document, each column is a topic and
@@ -19,6 +26,9 @@ as rows of \code{theta}.}
 \item{verbose}{Boolean; do you want to print a simple progress counter to the console?}
 
 \item{threads}{Integer number of parallel threads, defaults to 1.}
+
+\item{overdispersion}{Added intraclass correlation of tokens within a document,
+at least 0 and less than 1. The default, 0, is plain LDA. See details.}
 }
 \value{
 Returns a sparse matrix whose rows represent documents, columns
@@ -26,6 +36,17 @@ Returns a sparse matrix whose rows represent documents, columns
 }
 \description{
 Sample a sparse DTM or TCM based on hierarchical multinomial parameters.
+}
+\details{
+When \code{overdispersion} is positive, words are bursty: one that has
+  appeared in a document is more likely to appear there again. Counts follow a
+  Dirichlet-multinomial distribution around the document's LDA word
+  probabilities, \code{p = theta[d, ] \%*\% beta}. For a document of length
+  \code{n}, the count of word \code{v} still has mean \code{n * p[v]}, and its
+  variance is \code{n * p[v] * (1 - p[v]) * (1 + (n - 1) * overdispersion)}.
+
+  Repeated words keep the topic they came from, so the topic shares of a
+  document's tokens also vary more around \code{theta} than under LDA.
 }
 \note{
 Results are reproducible with \code{\link{set.seed}} and do not depend

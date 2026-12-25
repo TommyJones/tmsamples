@@ -9,6 +9,18 @@
 #'   as rows of \code{theta}.
 #' @param threads Integer number of parallel threads, defaults to 1.
 #' @param verbose Boolean; do you want to print a simple progress counter to the console?
+#' @param overdispersion Added intraclass correlation of tokens within a document,
+#'   at least 0 and less than 1. The default, 0, is plain LDA. See details.
+#' @details
+#'   When \code{overdispersion} is positive, words are bursty: one that has
+#'   appeared in a document is more likely to appear there again. Counts follow a
+#'   Dirichlet-multinomial distribution around the document's LDA word
+#'   probabilities, \code{p = theta[d, ] \%*\% beta}. For a document of length
+#'   \code{n}, the count of word \code{v} still has mean \code{n * p[v]}, and its
+#'   variance is \code{n * p[v] * (1 - p[v]) * (1 + (n - 1) * overdispersion)}.
+#'
+#'   Repeated words keep the topic they came from, so the topic shares of a
+#'   document's tokens also vary more around \code{theta} than under LDA.
 #' @return Returns a sparse matrix whose rows represent documents, columns
 #'   represent tokens and i,j entries are the count of token j in document i.
 #' @note Results are reproducible with \code{\link{set.seed}} and do not depend
@@ -42,7 +54,8 @@ sample_documents <- function(
   beta,
   doc_lengths,
   verbose = TRUE,
-  threads = 1
+  threads = 1,
+  overdispersion = 0
 ) {
   
   # check inputs for validity
@@ -101,6 +114,10 @@ sample_documents <- function(
     verbose <- verbose[1]
   }
   
+  if (! is.numeric(overdispersion) || length(overdispersion) != 1) {
+    stop("overdispersion must be a single number")
+  }
+  
   # clean up user passed values in case of any weirdness that may arise
   threads <- max(round(threads[1]), 1) # in case someone passes a decimal or vector
   
@@ -111,7 +128,8 @@ sample_documents <- function(
     beta = beta,
     doc_lengths = doc_lengths,
     verbose = verbose,
-    threads = threads
+    threads = threads,
+    overdispersion = overdispersion
   )
   
   # format output DTM

@@ -4,7 +4,14 @@
 \alias{generate_zipf}
 \title{Generate a Vector Following Zipf's Law.}
 \usage{
-generate_zipf(vocab_size, magnitude, zipf_par = 1.07)
+generate_zipf(
+  vocab_size,
+  magnitude,
+  zipf_par = 1.07,
+  shift = 0,
+  tail_start = Inf,
+  tail_par = zipf_par
+)
 }
 \arguments{
 \item{vocab_size}{Length of the returned vector.}
@@ -13,6 +20,16 @@ generate_zipf(vocab_size, magnitude, zipf_par = 1.07)
 
 \item{zipf_par}{Zipf's law parameter as described
 \href{https://en.wikipedia.org/wiki/Zipf\%27s_law}{here}.}
+
+\item{shift}{Added to each rank before applying the power law, giving the
+Zipf-Mandelbrot law. Positive values flatten the head. Must be greater than
+-1. The default, 0, is Zipf's law.}
+
+\item{tail_start}{Words with a rank above this follow \code{tail_par} instead
+of \code{zipf_par}. The two parts meet at \code{tail_start}. The default,
+\code{Inf}, uses \code{zipf_par} for all words.}
+
+\item{tail_par}{Zipf's law parameter for the tail.}
 }
 \value{
 Returns a numeric vector of length \code{vocab_size} whose entries
@@ -20,7 +37,8 @@ Returns a numeric vector of length \code{vocab_size} whose entries
 }
 \description{
 Generate a vector following Zipf's law. Can be used as a
-  parameter for a Dirichlet distribution downstream.
+  parameter for a Dirichlet distribution downstream. Optional arguments bend
+  the head or the tail of the distribution away from a pure power law.
 }
 \examples{
 z <- generate_zipf(
@@ -29,4 +47,8 @@ z <- generate_zipf(
        1.07
      )
 plot(log10(seq_along(z)), log10(z))
+
+# a flatter head and a steeper tail
+z2 <- generate_zipf(10000, 100, 1.07, shift = 3, tail_start = 2000, tail_par = 2)
+lines(log10(seq_along(z2)), log10(z2))
 }

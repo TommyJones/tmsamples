@@ -25,17 +25,17 @@ namespace tmsamples {
         }
     }
 
-    inline Rcpp::S4 sample_documents_c(const Rcpp::NumericMatrix theta, const Rcpp::NumericMatrix beta, const Rcpp::IntegerVector doc_lengths, const bool verbose = true, const int threads = 1) {
-        typedef SEXP(*Ptr_sample_documents_c)(SEXP,SEXP,SEXP,SEXP,SEXP);
+    inline Rcpp::S4 sample_documents_c(const Rcpp::NumericMatrix theta, const Rcpp::NumericMatrix beta, const Rcpp::IntegerVector doc_lengths, const bool verbose = true, const int threads = 1, const double overdispersion = 0.0) {
+        typedef SEXP(*Ptr_sample_documents_c)(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
         static Ptr_sample_documents_c p_sample_documents_c = NULL;
         if (p_sample_documents_c == NULL) {
-            validateSignature("Rcpp::S4(*sample_documents_c)(const Rcpp::NumericMatrix,const Rcpp::NumericMatrix,const Rcpp::IntegerVector,const bool,const int)");
+            validateSignature("Rcpp::S4(*sample_documents_c)(const Rcpp::NumericMatrix,const Rcpp::NumericMatrix,const Rcpp::IntegerVector,const bool,const int,const double)");
             p_sample_documents_c = (Ptr_sample_documents_c)R_GetCCallable("tmsamples", "_tmsamples_sample_documents_c");
         }
         RObject rcpp_result_gen;
         {
             RNGScope RCPP_rngScope_gen;
-            rcpp_result_gen = p_sample_documents_c(Shield<SEXP>(Rcpp::wrap(theta)), Shield<SEXP>(Rcpp::wrap(beta)), Shield<SEXP>(Rcpp::wrap(doc_lengths)), Shield<SEXP>(Rcpp::wrap(verbose)), Shield<SEXP>(Rcpp::wrap(threads)));
+            rcpp_result_gen = p_sample_documents_c(Shield<SEXP>(Rcpp::wrap(theta)), Shield<SEXP>(Rcpp::wrap(beta)), Shield<SEXP>(Rcpp::wrap(doc_lengths)), Shield<SEXP>(Rcpp::wrap(verbose)), Shield<SEXP>(Rcpp::wrap(threads)), Shield<SEXP>(Rcpp::wrap(overdispersion)));
         }
         if (rcpp_result_gen.inherits("interrupted-error"))
             throw Rcpp::internal::InterruptedException();

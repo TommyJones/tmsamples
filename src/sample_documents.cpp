@@ -59,6 +59,8 @@ void check_rows(const NumericMatrix& x, const char* name) {
 //'   as rows of \code{theta}.
 //' @param verbose Boolean; do you want to print a simple progress counter to the console?
 //' @param threads Integer number of parallel threads, defaults to 1.
+//' @param overdispersion Added intraclass correlation of tokens within a
+//'   document, at least 0 and less than 1. Zero is plain LDA.
 //' @return Returns a \code{dgCMatrix} whose rows represent documents, columns
 //'   represent tokens and i,j entries are the count of token j in document i.
 // [[Rcpp::export]]
@@ -67,7 +69,8 @@ Rcpp::S4 sample_documents_c(
     const Rcpp::NumericMatrix beta,
     const Rcpp::IntegerVector doc_lengths,
     const bool verbose = true,
-    const int threads = 1
+    const int threads = 1,
+    const double overdispersion = 0.0
 ) {
 
   const int Nd = theta.nrow();
@@ -82,6 +85,9 @@ Rcpp::S4 sample_documents_c(
 
   if (threads < 1)
     stop("threads must be 1 or greater");
+
+  if (!(overdispersion >= 0.0 && overdispersion < 1.0))
+    stop("overdispersion must be at least 0 and less than 1");
 
   for (int d = 0; d < Nd; d++) {
     // NA_INTEGER is negative, so this catches it too
@@ -106,7 +112,8 @@ Rcpp::S4 sample_documents_c(
   auto sample_range = [&](int begin, int end) {
     for (int d = begin; d < end; d++) {
       tms::sample_document(
-        d, theta_ptr, Nd, topic_words, lengths[d], master_seed, docs[d]
+        d, theta_ptr, Nd, topic_words, lengths[d], master_seed, overdispersion,
+        docs[d]
       );
     }
   };

@@ -4,7 +4,14 @@
 \alias{sample_documents_c}
 \title{Sample a DTM or TCM based on hierarchical multinomial parameters}
 \usage{
-sample_documents_c(theta, beta, doc_lengths, verbose = TRUE, threads = 1L)
+sample_documents_c(
+  theta,
+  beta,
+  doc_lengths,
+  verbose = TRUE,
+  threads = 1L,
+  overdispersion = 0
+)
 }
 \arguments{
 \item{theta}{Matrix where each row is a document, each column is a topic and
@@ -19,6 +26,9 @@ as rows of \code{theta}.}
 \item{verbose}{Boolean; do you want to print a simple progress counter to the console?}
 
 \item{threads}{Integer number of parallel threads, defaults to 1.}
+
+\item{overdispersion}{Added intraclass correlation of tokens within a
+document, at least 0 and less than 1. Zero is plain LDA.}
 }
 \value{
 Returns a \code{dgCMatrix} whose rows represent documents, columns

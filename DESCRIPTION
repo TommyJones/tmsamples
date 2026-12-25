@@ -1,7 +1,7 @@
 Package: tmsamples
 Type: Package
 Title: Simulate a Term Frequency Matrix From a Topic Model
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: 
     c(
     person(
@@ -21,6 +21,7 @@ Depends:
     R (>= 3.5.0),
     Matrix
 Imports:
+    MASS,
     methods,
     Rcpp,
     stats

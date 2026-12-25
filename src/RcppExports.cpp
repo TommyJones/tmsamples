@@ -15,8 +15,8 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // sample_documents_c
-Rcpp::S4 sample_documents_c(const Rcpp::NumericMatrix theta, const Rcpp::NumericMatrix beta, const Rcpp::IntegerVector doc_lengths, const bool verbose, const int threads);
-static SEXP _tmsamples_sample_documents_c_try(SEXP thetaSEXP, SEXP betaSEXP, SEXP doc_lengthsSEXP, SEXP verboseSEXP, SEXP threadsSEXP) {
+Rcpp::S4 sample_documents_c(const Rcpp::NumericMatrix theta, const Rcpp::NumericMatrix beta, const Rcpp::IntegerVector doc_lengths, const bool verbose, const int threads, const double overdispersion);
+static SEXP _tmsamples_sample_documents_c_try(SEXP thetaSEXP, SEXP betaSEXP, SEXP doc_lengthsSEXP, SEXP verboseSEXP, SEXP threadsSEXP, SEXP overdispersionSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< const Rcpp::NumericMatrix >::type theta(thetaSEXP);
@@ -24,15 +24,16 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const Rcpp::IntegerVector >::type doc_lengths(doc_lengthsSEXP);
     Rcpp::traits::input_parameter< const bool >::type verbose(verboseSEXP);
     Rcpp::traits::input_parameter< const int >::type threads(threadsSEXP);
-    rcpp_result_gen = Rcpp::wrap(sample_documents_c(theta, beta, doc_lengths, verbose, threads));
+    Rcpp::traits::input_parameter< const double >::type overdispersion(overdispersionSEXP);
+    rcpp_result_gen = Rcpp::wrap(sample_documents_c(theta, beta, doc_lengths, verbose, threads, overdispersion));
     return rcpp_result_gen;
 END_RCPP_RETURN_ERROR
 }
-RcppExport SEXP _tmsamples_sample_documents_c(SEXP thetaSEXP, SEXP betaSEXP, SEXP doc_lengthsSEXP, SEXP verboseSEXP, SEXP threadsSEXP) {
+RcppExport SEXP _tmsamples_sample_documents_c(SEXP thetaSEXP, SEXP betaSEXP, SEXP doc_lengthsSEXP, SEXP verboseSEXP, SEXP threadsSEXP, SEXP overdispersionSEXP) {
     SEXP rcpp_result_gen;
     {
         Rcpp::RNGScope rcpp_rngScope_gen;
-        rcpp_result_gen = PROTECT(_tmsamples_sample_documents_c_try(thetaSEXP, betaSEXP, doc_lengthsSEXP, verboseSEXP, threadsSEXP));
+        rcpp_result_gen = PROTECT(_tmsamples_sample_documents_c_try(thetaSEXP, betaSEXP, doc_lengthsSEXP, verboseSEXP, threadsSEXP, overdispersionSEXP));
     }
     Rboolean rcpp_isInterrupt_gen = Rf_inherits(rcpp_result_gen, "interrupted-error");
     if (rcpp_isInterrupt_gen) {
@@ -57,7 +58,7 @@ RcppExport SEXP _tmsamples_sample_documents_c(SEXP thetaSEXP, SEXP betaSEXP, SEX
 static int _tmsamples_RcppExport_validate(const char* sig) { 
     static std::set<std::string> signatures;
     if (signatures.empty()) {
-        signatures.insert("Rcpp::S4(*sample_documents_c)(const Rcpp::NumericMatrix,const Rcpp::NumericMatrix,const Rcpp::IntegerVector,const bool,const int)");
+        signatures.insert("Rcpp::S4(*sample_documents_c)(const Rcpp::NumericMatrix,const Rcpp::NumericMatrix,const Rcpp::IntegerVector,const bool,const int,const double)");
     }
     return signatures.find(sig) != signatures.end();
 }
@@ -70,7 +71,7 @@ RcppExport SEXP _tmsamples_RcppExport_registerCCallable() {
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_tmsamples_sample_documents_c", (DL_FUNC) &_tmsamples_sample_documents_c, 5},
+    {"_tmsamples_sample_documents_c", (DL_FUNC) &_tmsamples_sample_documents_c, 6},
     {"_tmsamples_RcppExport_registerCCallable", (DL_FUNC) &_tmsamples_RcppExport_registerCCallable, 0},
     {NULL, NULL, 0}
 };

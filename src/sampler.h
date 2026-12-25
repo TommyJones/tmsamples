@@ -25,6 +25,13 @@ struct DocumentCounts {
 // different documents can run concurrently.
 //
 // theta is column-major with n_docs rows and one column per topic.
+//
+// overdispersion is an intraclass correlation, rho, in [0, 1). When positive,
+// counts are Dirichlet-multinomial with concentration s = (1 - rho) / rho around
+// the document's LDA word probabilities. This is a Polya urn: a token with n
+// before it copies one of them, chosen uniformly, with probability n / (s + n),
+// and is otherwise a new LDA draw. No extra uniforms are used when rho is 0, so
+// plain LDA corpora do not depend on this feature.
 inline void sample_document(
     std::size_t                    d,
     const double*                  theta,
@@ -32,6 +39,7 @@ inline void sample_document(
     const std::vector<AliasTable>& topic_words,
     int                            doc_length,
     uint64_t                       master_seed,
+    double                         overdispersion,
     DocumentCounts&                out
 ) {
   if (doc_length <= 0) return;
@@ -43,7 +51,19 @@ inline void sample_document(
 
   std::vector<int> tokens(static_cast<std::size_t>(doc_length));
 
-  for (int& token : tokens) {
+  const bool bursty = overdispersion > 0.0;
+  const double s = bursty ? (1.0 - overdispersion) / overdispersion : 0.0;
+
+  for (std::size_t n = 0; n < tokens.size(); n++) {
+    if (bursty && n > 0) {
+      const double before = static_cast<double>(n);
+      if (rng.unif() * (s + before) < before) {
+        const std::size_t j = static_cast<std::size_t>(rng.unif() * before);
+        tokens[n] = tokens[std::min(j, n - 1)];
+        continue;
+      }
+    }
+
     // Separate statements fix the order in which uniforms are consumed.
     const double u1 = rng.unif();
     const double u2 = rng.unif();
@@ -51,7 +71,7 @@ inline void sample_document(
 
     const double u3 = rng.unif();
     const double u4 = rng.unif();
-    token = static_cast<int>(topic_words[z].sample(u3, u4));
+    tokens[n] = static_cast<int>(topic_words[z].sample(u3, u4));
   }
 
   std::sort(tokens.begin(), tokens.end());

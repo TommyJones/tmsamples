@@ -14,10 +14,12 @@
 #'   as rows of \code{theta}.
 #' @param verbose Boolean; do you want to print a simple progress counter to the console?
 #' @param threads Integer number of parallel threads, defaults to 1.
+#' @param overdispersion Added intraclass correlation of tokens within a
+#'   document, at least 0 and less than 1. Zero is plain LDA.
 #' @return Returns a \code{dgCMatrix} whose rows represent documents, columns
 #'   represent tokens and i,j entries are the count of token j in document i.
-sample_documents_c <- function(theta, beta, doc_lengths, verbose = TRUE, threads = 1L) {
-    .Call(`_tmsamples_sample_documents_c`, theta, beta, doc_lengths, verbose, threads)
+sample_documents_c <- function(theta, beta, doc_lengths, verbose = TRUE, threads = 1L, overdispersion = 0.0) {
+    .Call(`_tmsamples_sample_documents_c`, theta, beta, doc_lengths, verbose, threads, overdispersion)
 }
 
 # Register entry points for exported C++ functions
