@@ -60,6 +60,7 @@ dtm <- sample_documents(
   theta = pars$theta,
   phi = pars$phi,
   doc_lengths = doc_lengths,
+  verbose = FALSE, ## verbose controls printing of progress
   threads = 2 ## threads controls parallel computation
 )
 
