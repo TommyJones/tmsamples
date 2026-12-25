@@ -10,6 +10,9 @@ generate_zipf(vocab_size, magnitude, zipf_par = 1.07)
 \item{vocab_size}{Length of the returned vector.}
 
 \item{magnitude}{Magnitude, sum total of the returned vector.}
+
+\item{zipf_par}{Zipf's law parameter as described
+\href{https://en.wikipedia.org/wiki/Zipf\%27s_law}{here}.}
 }
 \value{
 Returns a numeric vector of length \code{vocab_size} whose entries

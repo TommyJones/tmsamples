@@ -16,7 +16,7 @@ i,j entries represent the probability of sampling token j from topic i.}
 \item{doc_lengths}{Integer vector of document lengths. Must be the same length
 as rows of \code{theta}.}
 
-\item{verbose}{Boolean; do you want to print a simple progress bar out to the console?}
+\item{verbose}{Boolean; do you want to print a simple progress counter to the console?}
 
 \item{threads}{Integer number of parallel threads, defaults to 1.}
 }
@@ -25,7 +25,12 @@ Returns a sparse matrix whose rows represent documents, columns
   represent tokens and i,j entries are the count of token j in document i.
 }
 \description{
-Sample a sparse DTM or TCM based on hierarchical multinomial paramers.
+Sample a sparse DTM or TCM based on hierarchical multinomial parameters.
+}
+\note{
+Results are reproducible with \code{\link{set.seed}} and do not depend
+  on \code{threads}: the same seed gives the same matrix at any thread count.
+  Rows of \code{theta} and \code{phi} are normalized to sum to 1.
 }
 \examples{
 library(tmsamples)

@@ -2,11 +2,21 @@
 % Please edit documentation in R/tmsamples-package.R
 \docType{package}
 \name{tmsamples-package}
+\alias{tmsamples}
 \alias{tmsamples-package}
 \title{Simulate a Term Frequency Matrix From a Topic Model}
 \description{
 Generate synthetic corpora from the parameters of a probabilistic topic
   model. Used for Tommy Jones's dissertation research. Unlikely to ever be
   put in a package repository.
+}
+\author{
+\strong{Maintainer}: Tommy Jones \email{jones.thos.w@gmail.com} (\href{https://orcid.org/0000-0001-6457-2452}{ORCID})
+
+Authors:
+\itemize{
+  \item Tommy Jones \email{jones.thos.w@gmail.com} (\href{https://orcid.org/0000-0001-6457-2452}{ORCID})
+}
+
 }
 \keyword{internal}

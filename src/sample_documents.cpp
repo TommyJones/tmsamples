@@ -1,117 +1,187 @@
 // Export this as a header for use in other packages
 // [[Rcpp::interfaces(r, cpp)]]
 
-#include "matrix_conversions.h"
-#include "sample.h"
-
-// // [[Rcpp::depends(dqrng, BH, sitmo)]]
-#include <xoshiro.h>
-#include <dqrng_distribution.h>
-// // [[Rcpp::plugins(cpp11)]]
-
-// #include <RcppArmadillo.h>
-#define ARMA_64BIT_WORD
-
+#include <Rcpp.h>
 #include <RcppThread.h>
 
+#include <algorithm>
+#include <climits>
+#include <cstdint>
+#include <memory>
+#include <vector>
+
+#include "sampler.h"
+
 using namespace Rcpp;
+
+namespace {
+
+// Draw a 64-bit seed from R's stream, on the main thread, so that set.seed()
+// governs the result. Workers never touch R's RNG.
+uint64_t draw_master_seed() {
+  const uint64_t hi = static_cast<uint64_t>(R::unif_rand() * 4294967296.0);
+  const uint64_t lo = static_cast<uint64_t>(R::unif_rand() * 4294967296.0);
+  return (hi << 32) ^ lo;
+}
+
+// Every row must be usable as an unnormalized probability distribution.
+void check_rows(const NumericMatrix& x, const char* name) {
+  std::vector<double> sums(x.nrow(), 0.0);
+
+  for (int j = 0; j < x.ncol(); j++) {
+    for (int i = 0; i < x.nrow(); i++) {
+      if (!R_finite(x(i, j))) stop("%s contains NA or Inf values", name);
+      if (x(i, j) < 0.0) stop("%s contains negative values", name);
+      sums[i] += x(i, j);
+    }
+  }
+
+  for (std::size_t i = 0; i < sums.size(); i++) {
+    if (!(sums[i] > 0.0) || !R_finite(sums[i]))
+      stop("row %i of %s must have a positive, finite sum",
+           static_cast<int>(i) + 1, name);
+  }
+}
+
+}  // namespace
 
 
 //' Sample a DTM or TCM based on hierarchical multinomial parameters
 //' @keywords internal
 //' @description
-//'   Sample a sparse DTM or TCM based on hierarchical multinomial paramers.
+//'   Sample a sparse DTM or TCM based on hierarchical multinomial parameters.
+//'   The random seed is drawn from R's random number generator.
 //' @param theta Matrix where each row is a document, each column is a topic and
 //'   the i,j entries represent the probability of sampling topic j from doc i.
 //' @param phi Matrix where each row is a topic and each column is a token. The
 //'   i,j entries represent the probability of sampling token j from topic i.
 //' @param doc_lengths Integer vector of document lengths. Must be the same length
 //'   as rows of \code{theta}.
+//' @param verbose Boolean; do you want to print a simple progress counter to the console?
 //' @param threads Integer number of parallel threads, defaults to 1.
-//' @param verbose Boolean; do you want to print a simple progress bar out to the console?
-//' @param seed Integer for random seed setting
-//' @return Returns a sparse matrix whose rows represent documents, columns
+//' @return Returns a \code{dgCMatrix} whose rows represent documents, columns
 //'   represent tokens and i,j entries are the count of token j in document i.
 // [[Rcpp::export]]
-arma::sp_mat sample_documents_c(
-    const NumericMatrix theta,
-    const NumericMatrix phi,
-    const std::vector<std::size_t> doc_lengths,
-    const int seed,
+Rcpp::S4 sample_documents_c(
+    const Rcpp::NumericMatrix theta,
+    const Rcpp::NumericMatrix phi,
+    const Rcpp::IntegerVector doc_lengths,
     const bool verbose = true,
-    std::size_t threads = 1 // not constant in case user provided is wrong
+    const int threads = 1
 ) {
-  
-  // check consistency of inputs
-  if ( theta.rows() != doc_lengths.size())
+
+  const int Nd = theta.nrow();
+  const int Nk = phi.nrow();
+  const int Nv = phi.ncol();
+
+  if (theta.ncol() != Nk)
+    stop("ncol(theta) must equal nrow(phi)");
+
+  if (doc_lengths.size() != Nd)
     stop("nrow(theta) must equal length(doc_lengths)");
-  
-  if (threads > doc_lengths.size())
-    threads = doc_lengths.size();
-  
-  // generate some variables
-  auto Nd = theta.rows();
-  auto Nv = phi.cols();
-  
-  auto phi_list = mat_to_vec(phi, true);
-  auto theta_list = mat_to_vec(theta, true);
-  
-  arma::sp_mat out(Nv, Nd);
-  
-  dqrng::xoshiro256plus rng(seed);
-  
-  // parallel loop over documents to fill in counts
-  RcppThread::parallelFor(
-    0,
-    Nd,
-    [&](std::size_t d) {
-      
-      // get a thread-specific random seed
-      dqrng::xoshiro256plus lrng(rng);      // make thread local copy of rng 
-      lrng.long_jump(d + 1);  // advance rng by 1 ... ncores jumps
-      
-      // initialize a couple variables
-      int z; // placeholder for topic sampled
-      
-      int w; // placeholder for token sampled
-      
-      double u; // placeholder for uniform random var
-      
-      dqrng::uniform_distribution unif(0.0, 1.0); // Uniform distribution [0,1)
-      
-      // loop for that document's length
-      for (std::size_t n = 0; n < doc_lengths[d]; n++) {
-        
-        // sample a topic, z
-        u = unif(lrng);
-        
-        z = sample_one(theta_list[d], u);
-        
-        // given z, sample a token w
-        u = unif(lrng);
-        
-        w = sample_one(phi_list[z], u);
-        
-        // add the w, d term in the output matrix
-        out(w, d) = out(w, d) + 1;
-        
-      } // end loop over tokens
-      
-      RcppThread::checkUserInterrupt();
-      
-      // progress bar
-      if (verbose) {
-        RcppThread::Rcout << (int)ceil((double)d/double(Nd) * 100.0) << "%\r";
+
+  if (threads < 1)
+    stop("threads must be 1 or greater");
+
+  for (int d = 0; d < Nd; d++) {
+    // NA_INTEGER is negative, so this catches it too
+    if (doc_lengths[d] < 0) stop("doc_lengths must not be negative or NA");
+  }
+
+  check_rows(theta, "theta");
+  check_rows(phi, "phi");
+
+  const uint64_t master_seed = draw_master_seed();
+
+  std::vector<tms::AliasTable> topic_words(Nk);
+  for (int k = 0; k < Nk; k++) {
+    topic_words[k].setup(phi.begin() + k, Nv, Nk);
+  }
+
+  // Workers see plain C++ data only, never an Rcpp object.
+  const double* theta_ptr = theta.begin();
+  const std::vector<int> lengths(doc_lengths.begin(), doc_lengths.end());
+  std::vector<tms::DocumentCounts> docs(Nd);
+
+  auto sample_range = [&](int begin, int end) {
+    for (int d = begin; d < end; d++) {
+      tms::sample_document(
+        d, theta_ptr, Nd, topic_words, lengths[d], master_seed, docs[d]
+      );
+    }
+  };
+
+  // Documents are handed out in batches. Between batches no worker is running,
+  // and the main thread prints progress and checks for interrupts. Batches are
+  // also capped by tokens, so that long documents do not delay an interrupt.
+  const int n_threads = std::min(threads, std::max(Nd, 1));
+  const int batch = std::max(Nd / 100 + 1, n_threads * 16);
+  const double batch_tokens = 1e6 * n_threads;
+
+  std::unique_ptr<RcppThread::ThreadPool> pool;
+  if (n_threads > 1) pool.reset(new RcppThread::ThreadPool(n_threads));
+
+  for (int begin = 0; begin < Nd; ) {
+    int end = begin;
+    double tokens = 0.0;
+    while (end < Nd && end - begin < batch && tokens < batch_tokens) {
+      tokens += lengths[end];
+      end++;
+    }
+    const int chunk = std::max((end - begin) / (n_threads * 4), 1);
+
+    if (pool) {
+      for (int b = begin; b < end; ) {
+        const int e = b + std::min(chunk, end - b);
+        pool->push([&sample_range, b, e] { sample_range(b, e); });
+        b = e;
       }
-      
-    }, // end parallel loop over documents
-    threads);
-  
-  // Prepare outputs and expel from the function
-  out = out.t();
-  
+      pool->wait();
+    } else {
+      sample_range(begin, end);
+    }
+
+    begin = end;
+
+    RcppThread::checkUserInterrupt();
+    if (verbose)
+      RcppThread::Rcout << static_cast<int>(100.0 * begin / Nd) << "%\r";
+  }
+
+  if (pool) pool->join();
+  if (verbose) RcppThread::Rcout << "\n";
+
+  // Assemble a documents x words compressed sparse column matrix. Visiting
+  // documents in order leaves the row indices of each column sorted.
+  std::vector<double> col_sizes(Nv, 0.0);
+  double nnz = 0.0;
+  for (const auto& doc : docs) {
+    for (const int w : doc.word) col_sizes[w]++;
+    nnz += static_cast<double>(doc.word.size());
+  }
+  if (nnz > INT_MAX)
+    stop("result has too many non-zero entries for a sparse Matrix");
+
+  IntegerVector p(Nv + 1);
+  for (int w = 0; w < Nv; w++) p[w + 1] = p[w] + static_cast<int>(col_sizes[w]);
+
+  IntegerVector i(static_cast<R_xlen_t>(nnz));
+  NumericVector x(static_cast<R_xlen_t>(nnz));
+  std::vector<int> next(p.begin(), p.end());
+
+  for (int d = 0; d < Nd; d++) {
+    for (std::size_t n = 0; n < docs[d].word.size(); n++) {
+      const int pos = next[docs[d].word[n]]++;
+      i[pos] = d;
+      x[pos] = docs[d].count[n];
+    }
+  }
+
+  S4 out("dgCMatrix");
+  out.slot("i") = i;
+  out.slot("p") = p;
+  out.slot("x") = x;
+  out.slot("Dim") = IntegerVector::create(Nd, Nv);
+
   return out;
-  
 }
-
-

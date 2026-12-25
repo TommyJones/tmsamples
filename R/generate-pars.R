@@ -4,7 +4,7 @@
 #' @param vocab_size Length of the returned vector.
 #' @param magnitude Magnitude, sum total of the returned vector.
 #' @param zipf_par Zipf's law parameter as described
-#'   \href{https://en.wikipedia.org/wiki/Zipf%27s_law}{here}.
+#'   \href{https://en.wikipedia.org/wiki/Zipf\%27s_law}{here}.
 #' @return Returns a numeric vector of length \code{vocab_size} whose entries
 #'   have the shape described by Zipf's law and sum to \code{magnitude}.
 #' @examples 
@@ -57,6 +57,7 @@ sample_parameters <- function(
   num_documents
 ) {
   # check inputs
+  check_dirichlet_par(alpha, "alpha")
 
   # initialize some variables
   Nk <- length(alpha)
@@ -65,7 +66,9 @@ sample_parameters <- function(
   if (inherits(beta, "matrix")) {
     stop("matrix beta not yet supported. Please pass a numeric vector for beta")
   } else {
-    phi <- gtools::rdirichlet(n = Nk, alpha = beta)
+    check_dirichlet_par(beta, "beta")
+    
+    phi <- rdirichlet(n = Nk, alpha = beta)
   }
 
   rownames(phi) <- paste("t", 1:Nk, sep="_")
@@ -77,7 +80,7 @@ sample_parameters <- function(
   }
 
   # generate theta
-  theta <- gtools::rdirichlet(n = num_documents, alpha = alpha)
+  theta <- rdirichlet(n = num_documents, alpha = alpha)
 
   # theta <- t(theta)
   rownames(theta) <- paste("d", 1:num_documents, sep="_")
@@ -88,5 +91,38 @@ sample_parameters <- function(
 
 }
 
+# Stop unless x can be used as the parameter of a Dirichlet distribution
+check_dirichlet_par <- function(x, name) {
+  if (! is.numeric(x) || length(x) == 0 || any(! is.finite(x))) {
+    stop(name, " must be a numeric vector without NA or Inf values")
+  }
+  
+  if (any(x < 0) || all(x == 0)) {
+    stop(name, " must be non-negative with at least one positive value")
+  }
+}
 
-
+# Sample n rows from a Dirichlet distribution
+#
+# Dividing gamma variates by their sum gives NaN when the parameters are so
+# small that every variate underflows to zero. Working with logs avoids that,
+# using the identity Gamma(a) = Gamma(a + 1) * U ^ (1 / a) in distribution.
+# Entries of alpha equal to zero always get probability zero.
+rdirichlet <- function(n, alpha) {
+  k <- length(alpha)
+  
+  a <- rep(alpha, each = n)
+  
+  log_x <- matrix(
+    log(stats::rgamma(n * k, shape = a + 1)) + log(stats::runif(n * k)) / a,
+    nrow = n,
+    ncol = k
+  )
+  
+  # subtract row maximums so that the largest entry of each row becomes 1
+  row_max <- log_x[cbind(seq_len(n), max.col(log_x, ties.method = "first"))]
+  
+  x <- exp(log_x - row_max)
+  
+  x / rowSums(x)
+}

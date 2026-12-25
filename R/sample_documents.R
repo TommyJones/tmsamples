@@ -1,6 +1,6 @@
 #' Sample a DTM or TCM based on hierarchical multinomial parameters
 #' @description
-#'   Sample a sparse DTM or TCM based on hierarchical multinomial paramers.
+#'   Sample a sparse DTM or TCM based on hierarchical multinomial parameters.
 #' @param theta Matrix where each row is a document, each column is a topic and
 #'   the i,j entries represent the probability of sampling topic j from doc i.
 #' @param phi Matrix where each row is a topic and each column is a token. The
@@ -8,9 +8,12 @@
 #' @param doc_lengths Integer vector of document lengths. Must be the same length
 #'   as rows of \code{theta}.
 #' @param threads Integer number of parallel threads, defaults to 1.
-#' @param verbose Boolean; do you want to print a simple progress bar out to the console?
+#' @param verbose Boolean; do you want to print a simple progress counter to the console?
 #' @return Returns a sparse matrix whose rows represent documents, columns
 #'   represent tokens and i,j entries are the count of token j in document i.
+#' @note Results are reproducible with \code{\link{set.seed}} and do not depend
+#'   on \code{threads}: the same seed gives the same matrix at any thread count.
+#'   Rows of \code{theta} and \code{phi} are normalized to sum to 1.
 #' @examples 
 #' library(tmsamples)
 #' 
@@ -66,19 +69,17 @@ sample_documents <- function(
          paste(bad_values, collapse = ", "), ".")
   }
   
-  if (any(is.na(phi) | is.infinite(phi))) {
-    stop("phi contains NA or Inf values")
+  if (any(doc_lengths < 0)) {
+    stop("doc_lengths must not contain negative values")
   }
   
-  if (any(is.na(theta) | is.infinite(theta))) {
-    stop("theta contains NA or Inf values")
-  }
+  # sample_documents_c checks the entries and row sums of theta and phi
   
   if (! is.numeric(threads)) {
     stop("threads must be numeric")
   }
   
-  if (threads[1] <= 0) {
+  if (length(threads) == 0 || is.na(threads[1]) || threads[1] <= 0) {
     stop("threads must be 1 or greater")
   }
   
@@ -92,7 +93,7 @@ sample_documents <- function(
     stop("verbose must be TRUE or FALSE")
   }
   
-  if (length(verbose) == 0) {
+  if (length(verbose) == 0 || is.na(verbose[1])) {
     stop("verbose must be TRUE or FALSE")
   }
   
@@ -105,22 +106,13 @@ sample_documents <- function(
   
   doc_lengths <- round(doc_lengths)
   
-  # get current state of R's RNG
-  seed_pos <- .Random.seed[2]
-  
-  seed <- .Random.seed[seed_pos + 2]
-  
   result <- sample_documents_c(
     theta = theta,
     phi = phi,
     doc_lengths = doc_lengths,
-    seed = seed,
     verbose = verbose,
     threads = threads
   )
-  
-  # sample a throw-away number to move R's RNG state forward by 1
-  runif(1)
   
   # format output DTM
   colnames(result) <- colnames(phi)

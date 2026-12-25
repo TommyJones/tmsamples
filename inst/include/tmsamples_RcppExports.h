@@ -4,7 +4,7 @@
 #ifndef RCPP_tmsamples_RCPPEXPORTS_H_GEN_
 #define RCPP_tmsamples_RCPPEXPORTS_H_GEN_
 
-#include <RcppArmadillo.h>
+#include <RcppThread.h>
 #include <Rcpp.h>
 
 namespace tmsamples {
@@ -25,17 +25,17 @@ namespace tmsamples {
         }
     }
 
-    inline arma::sp_mat sample_documents_c(const NumericMatrix theta, const NumericMatrix phi, const std::vector<std::size_t> doc_lengths, const int seed, const bool verbose = true, std::size_t threads = 1) {
-        typedef SEXP(*Ptr_sample_documents_c)(SEXP,SEXP,SEXP,SEXP,SEXP,SEXP);
+    inline Rcpp::S4 sample_documents_c(const Rcpp::NumericMatrix theta, const Rcpp::NumericMatrix phi, const Rcpp::IntegerVector doc_lengths, const bool verbose = true, const int threads = 1) {
+        typedef SEXP(*Ptr_sample_documents_c)(SEXP,SEXP,SEXP,SEXP,SEXP);
         static Ptr_sample_documents_c p_sample_documents_c = NULL;
         if (p_sample_documents_c == NULL) {
-            validateSignature("arma::sp_mat(*sample_documents_c)(const NumericMatrix,const NumericMatrix,const std::vector<std::size_t>,const int,const bool,std::size_t)");
+            validateSignature("Rcpp::S4(*sample_documents_c)(const Rcpp::NumericMatrix,const Rcpp::NumericMatrix,const Rcpp::IntegerVector,const bool,const int)");
             p_sample_documents_c = (Ptr_sample_documents_c)R_GetCCallable("tmsamples", "_tmsamples_sample_documents_c");
         }
         RObject rcpp_result_gen;
         {
             RNGScope RCPP_rngScope_gen;
-            rcpp_result_gen = p_sample_documents_c(Shield<SEXP>(Rcpp::wrap(theta)), Shield<SEXP>(Rcpp::wrap(phi)), Shield<SEXP>(Rcpp::wrap(doc_lengths)), Shield<SEXP>(Rcpp::wrap(seed)), Shield<SEXP>(Rcpp::wrap(verbose)), Shield<SEXP>(Rcpp::wrap(threads)));
+            rcpp_result_gen = p_sample_documents_c(Shield<SEXP>(Rcpp::wrap(theta)), Shield<SEXP>(Rcpp::wrap(phi)), Shield<SEXP>(Rcpp::wrap(doc_lengths)), Shield<SEXP>(Rcpp::wrap(verbose)), Shield<SEXP>(Rcpp::wrap(threads)));
         }
         if (rcpp_result_gen.inherits("interrupted-error"))
             throw Rcpp::internal::InterruptedException();
@@ -43,7 +43,7 @@ namespace tmsamples {
             throw Rcpp::LongjumpException(rcpp_result_gen);
         if (rcpp_result_gen.inherits("try-error"))
             throw Rcpp::exception(Rcpp::as<std::string>(rcpp_result_gen).c_str());
-        return Rcpp::as<arma::sp_mat >(rcpp_result_gen);
+        return Rcpp::as<Rcpp::S4 >(rcpp_result_gen);
     }
 
 }
